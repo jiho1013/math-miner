@@ -158,7 +158,8 @@ h1,h2{font-family:Galmuri14,Galmuri11,monospace;font-weight:400;line-height:1.1;
 .dpad .k{font-family:Galmuri14,monospace;font-size:26px;min-height:44px;padding:0;background:#4a3350}
 .dpad .k.held,.pad #dig.held{filter:brightness(1.4)}
 .dpad .u{grid-column:2;grid-row:1}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
-#dig{grid-column:1/4;grid-row:4;font-size:22px;background:#8a5a2a;min-height:56px;padding:6px}
+#dig{grid-column:1/4;grid-row:4;font-size:22px;background:#8a5a2a;min-height:56px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.8vh,8px);line-height:1.2}
+#dig small{font-size:clamp(13px,2.1vh,16px);white-space:nowrap}#dig kbd{font:inherit;font-weight:700;background:#f6ead6;color:#2a1600;padding:1px 8px;border:2px solid var(--line)}@media (max-width:600px){#dig small{font-size:11px}#dig kbd{padding:1px 4px}}
 #endDay{grid-column:1/4;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;line-height:1.25;background:var(--gold);color:#2a1600}
 #endDay b{font-size:clamp(20px,3.6vh,26px)}#endDay small{font-size:clamp(13px,2.2vh,16px)}
 #endDay:disabled{background:var(--panel2);color:var(--dim);opacity:1}#endDay:disabled b{font-size:clamp(14px,2.4vh,17px)}
@@ -246,7 +247,7 @@ h1,h2{font-family:Galmuri14,Galmuri11,monospace;font-weight:400;line-height:1.1;
       <button class="btn" id="endDay" disabled><b>하루 끝내기</b><small>지상에서 할 수 있어요</small></button>
       <div class="eqw"><div class="eq" id="gGear" role="group" aria-label="내 장비"></div></div>
       <div id="goal"></div>
-      <button class="btn" id="dig">⛏ 꾹 눌러 캐기</button>
+      <button class="btn" id="dig"><b>⛏ 꾹 눌러 캐기</b><small>키보드는 <kbd>SPACE 바</kbd></small></button>
     </div>
   </div>
   <div id="storeOv"><div class="box px"><h2>보석 창고</h2><div class="shelf" id="stShelf"></div><button class="btn gold" id="stX">닫기</button></div></div>
@@ -387,7 +388,7 @@ h1,h2{font-family:Galmuri14,Galmuri11,monospace;font-weight:400;line-height:1.1;
       <p class="fwarn" id="anFr">분수는 <b>기약분수</b>만 정답이에요. 더 약분할 수 없는지 꼭 확인하세요! <span style="white-space:nowrap"><span class="fr"><b>6</b><i>8</i></span> ✕ → <span class="fr"><b>3</b><i>4</i></span> ○</span></p>
       <p class="msg" id="anMsg"></p>
       </div><div class="akey"><div class="keys" id="keys"></div></div>
-      <p class="note">답이 분수이면 <b>분수</b> 버튼을 누르고 위아래 칸에 분자와 분모를 넣으세요. 음수는 − 를 누르세요. 소수로 써도 되고, 무한소수는 소수 둘째 자리까지 반올림해도 돼요(<span class="fr"><b>1</b><i>3</i></span> → 0.33). 기회는 3번<span id="anRule"></span></p>
+      <p class="note">답이 분수이면 <b>분수</b> 버튼을 누르고 분모부터 쓴 다음, <b>분자로 ↑</b>를 눌러 분자를 쓰세요. 음수는 − 를 누르세요. 소수로 써도 되고, 무한소수는 소수 둘째 자리까지 반올림해도 돼요(<span class="fr"><b>1</b><i>3</i></span> → 0.33). 기회는 3번<span id="anRule"></span></p>
     </div>
   </div>
 </section>
@@ -465,12 +466,22 @@ h1,h2{font-family:Galmuri14,Galmuri11,monospace;font-weight:400;line-height:1.1;
       <details><summary>내가 만든 식 모두 보기</summary><div class="rows" id="fRows"></div></details>
     </div>
     <div class="acts">
-      <button class="btn" id="fAgain">이어서 하기</button>
+      <button class="btn gold" id="fAgain">이어서 하기</button>
       <button class="btn" id="fReplay">엔딩 만화 다시 보기</button>
-      <button class="btn gold" id="fNew">처음으로</button>
+      <button class="btn" id="fNew">처음으로</button>
     </div>
   </div>
 </section>
+
+<!-- 하던 게임을 지우기 전에 묻는 창 -->
+<style>
+#ask{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);z-index:20;padding:16px}
+#ask.on{display:flex}
+#ask .box{background:var(--panel);padding:24px;display:grid;gap:14px;width:min(440px,100%);text-align:center}
+#ask h2{color:#ff8f80;font-size:28px}#ask p{margin:0;font-size:17px;line-height:1.6}#ask p b{color:var(--gold)}
+#askY{background:#b03a2e}
+</style>
+<div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askH" aria-describedby="askP"><div class="box px"><h2 id="askH">정말 처음으로 갈까요?</h2><p id="askP">지금까지 모은 <b>보석, 코인, 장비, 도전과제</b>가<br>모두 사라져요. 되돌릴 수 없어요!</p><button class="btn gold" id="askN">취소하고 돌아가기</button><button class="btn" id="askY">모두 지우고 처음부터 하기</button></div></div>
 
 <script>
 {
@@ -653,7 +664,9 @@ function house(g,x,y,label,roof){
 const NPCS=[
   {k:'smith',n:'대장장이',c:7,i:0,l:1},{k:'diver',n:'잠수부',c:19,i:1},{k:'banker',n:'은행원',c:21,i:2,l:1},{k:'clock',n:'시계공',c:17,i:3},
   {k:'ice',n:'아이스크림 상인',i:4,l:1},{k:'chef',n:'피자 요리사',i:5,l:1},{k:'coach',n:'축구 감독',i:6,l:1},{k:'parrot',n:'거꾸로 앵무새',i:7},{k:'siberia',n:'시베리아에서 온 손님',i:8,l:1}];
-const STORE_C=9,SPOTS=[7,17,19,21],NO_DIG=new Set([7,9,10,11,17,19,21]);
+const STORE_C=9,SPOTS=[7,17,19,21],NO_DIG=new Set([9,10,11,START_C]);  /* 언제나 팔 수 없는 자리: 창고 밑 세 칸, 아침에 서는 자리 */
+/* 여기에 오늘 온 손님의 발밑 한 칸을 더함. 첫 화면에서는 손님 자리 모두 */
+const noDig=c=>NO_DIG.has(c)||(S?!!S.npc&&S.npc.c===c:SPOTS.includes(c));
 /* 부탁: 그날의 층에 맞춰 기준 수가 커짐. q=부탁, ok=조건, no=조건에 안 맞을 때, yes=해결 */
 const F2=f=>fracText(f);
 /* 딱 맞는 수: 저울이 얼마나 차이 나는지 알려 줌 */
@@ -699,7 +712,7 @@ const RUMOR={
   parrot:'꽥! 고마워! 너, 소문 들었어? 이 광산 맨 밑바닥에서 이상한 빛이 새어 나온대! 아주아주 작은 빛이래! 무슨 뜻인지 알지? 꽥!',
   siberia:'고마워요! 그런데 혹시 들어 보셨어요? 이 광산 맨 밑바닥에서 이상한 빛이 새어 나온대요. 고향 하늘의 오로라 같은 걸까요...?'};
 const dist=f=>fracText(F(Math.abs(f.n+20*f.d),f.d));
-const QUEST_PAY=[100,500,1500,2500,4000];
+const QUEST_PAY=[300,1200,3500,6000,6000];  /* 다음 곡괭이 값의 절반쯤 */
 const fracText=f=>f.d===1?M(f.n):M(f.n)+'/'+f.d;
 const NSHEET=ld('npc.png'),NSHEET2=ld('npc2.png'),NW=22,NH=24,STORE_IM=ld('store_px.png'),FACE={};NPCS.forEach(n=>FACE[n.k]=ld('face_'+n.k+'.png'));
 function drawNpc(g,n,cx,by,now,flip){
@@ -714,7 +727,8 @@ function drawTown(g,X,Y,pl,now){
   const list=S&&S.npc&&$('game').classList.contains('on')?[[S.npc.n,S.npc.c]]:S?[]:NPCS.filter(n=>n.c).map(n=>[n,n.c]);
   for(const[n,c]of list){const left=!!n.l,want=pl?pl.x<c:left;drawNpc(g,n,X(c)+T/2,by,now,want!==left);
     if(pl){const near=S.near==='npc',m=S.npc.done&&S.npc.rumor!=='wait'?'♥':near?'A':'!',y=by-29*PX-(Math.floor(now/350)%2)*PX,x=X(c)+T/2;g.fillStyle='#2b1a14';g.fillRect(x-15,y-15,30,30);g.fillStyle=near&&!S.npc.done?'#ffc83d':'#fff';g.fillRect(x-12,y-12,24,24);g.fillRect(x-3,y+15,6,3);
-      g.font=`700 18px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=S.npc.done?'#d8423a':'#2b1a14';g.fillText(m,x,y+1)}}
+      g.font=`700 18px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=S.npc.done?'#d8423a':'#2b1a14';g.fillText(m,x,y+1);
+      if(!S.npc.done)drawLabel(g,`보상 ${comma(S.npc.pay)} 코인`,x,y-28,17,'#ffc83d')}}
 }
 /* 깊이 눈금: 게임 화면을 가리지 않게 오른쪽 바깥에 따로 그림 */
 const RAIL_W=54,rail=$('rail'),rg=rail.getContext('2d');
@@ -796,6 +810,13 @@ function starGlow(g,X,Y,vw,vh,now){
   }
   g.globalAlpha=1;
 }
+/* 팔 수 없는 자리: 풀 대신 밝은 돌바닥 */
+function paveTile(g,x,y){
+  const q=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(x+a*PX,y+b*PX,w*PX,h*PX)};
+  q(0,0,16,16,'#4d4a55');q(0,0,16,3,'#d8d2c4');q(0,3,16,1,'#8d8990');
+  [[0,5,7],[8,5,8],[0,9,3],[4,9,8],[13,9,3],[0,13,7],[8,13,8]].forEach(([a,b,w])=>{q(a,b,w,3,'#99959d');q(a,b,w,1,'#b9b5ba')});
+  q(4,0,1,3,'#b5afa3');q(11,0,1,3,'#b5afa3');
+}
 function drawWorld(g,W,camX,camY,pl,o={}){
   g.imageSmoothingEnabled=false;
   const vw=o.vw||VW,vh=o.vh||VH;
@@ -821,7 +842,8 @@ function drawWorld(g,W,camX,camY,pl,o={}){
     }else{
       if(r>=S0&&r<=LAST_ROW&&(cell.k===5||cell.k===6))starTile(g,r,c,x,y,false);else if(cell.k===9&&r>LAST_ROW){tileImg(g,5,r,c,x,y,false);g.fillStyle='rgba(6,8,44,.72)';g.fillRect(x,y,T,T)}else if(!tileImg(g,cell.k,r,c,x,y,false))g.drawImage(cell.k===9?TEX[9][0]:TEX[cell.k][cell.v||0],x,y,T,T);
       if(cell.k===6){const a=.35+.25*Math.sin(o.now/400+c);g.fillStyle=`rgba(168,232,255,${a.toFixed(2)})`;g.fillRect(x+6,y+21,15,3);g.fillRect(x+18,y+12,3,12);g.fillRect(x+21,y+24,18,3);g.fillRect(x+30,y+27,3,15)}
-      if(r===2&&cell.k===1){g.fillStyle='#4caf50';g.fillRect(x,y,T,9);g.fillStyle='#2e7d32';for(let i=0;i<T;i+=6)g.fillRect(x+i,y+9,3,3)}
+      if(r===2&&cell.k===1&&noDig(c))paveTile(g,x,y);
+      else if(r===2&&cell.k===1){g.fillStyle='#4caf50';g.fillRect(x,y,T,9);g.fillStyle='#2e7d32';for(let i=0;i<T;i+=6)g.fillRect(x+i,y+9,3,3)}
       if(cell.dmg>0){const n=Math.ceil(cell.dmg*6);g.fillStyle='rgba(0,0,0,.75)';
         for(let i=0;i<n;i++){g.fillRect(x+6+(i*11)%34,y+8+(i*17)%30,10,3);g.fillRect(x+12+(i*7)%28,y+14+(i*13)%24,3,10)}}
     }
@@ -879,7 +901,7 @@ function rememberEnd(){sawEnd=true;try{localStorage.setItem(CLEAR_KEY,'1')}catch
 function replayBtn(){$('tReplay').style.display=sawEnd?'':'none'}
 $('tReplay').onclick=()=>{beep(660,.08);startEnding('title')};
 addEventListener('resize',fitTitle);
-$('toBrief').onclick=()=>{const b=$('toBrief');beep(660,.08);if(!b.classList.contains('gold')&&!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 하던 게임이 지워져요';return}show('brief')};
+$('toBrief').onclick=()=>{beep(660,.08);if(loadGame())askReset(()=>show('brief'));else show('brief')};
 /* 그림 설명 4컷: 게임 속 그림을 그대로 움직여 보여 줌 */
 const hc=[1,2,3,4].map(i=>$('how'+i).getContext('2d'));
 const hNum=s=>({t:'num',s,f:parseNum(s)});
@@ -1011,9 +1033,10 @@ function tryMove(dir){
 const DV={L:[0,-1],R:[0,1],U:[-1,0],D:[1,0]};
 function resetDig(){if(S.digCell){if(S.digCell.k!==6)S.digCell.dmg=0;S.digCell=null}}
 function digStep(dt){
-  const p=S.p,[dr,dc]=DV[p.face],r=p.r+dr,c=p.c+dc,cell=cellAt(r,c);
+  const p=S.p;if(p.r===1)p.face='D';  /* 지상에는 옆에 캘 돌이 없으므로 언제나 발밑을 캠 */
+  const [dr,dc]=DV[p.face],r=p.r+dr,c=p.c+dc,cell=cellAt(r,c);
   if(!cell||cell.k===0||r<2)return false;
-  if(r===2&&NO_DIG.has(c)){toast('여기는 건물이나 사람 발밑이라 팔 수 없어요');return false}
+  if(r===2&&noDig(c)){toast('돌바닥은 팔 수 없어요. 옆의 흙을 파 보세요!');return false}
   if(cell.k===9){toast('여기는 팔 수 없어요');return false}
   if(cell.L>S.pick+1){
     toast(`너무 단단해! ${PICK[cell.L-1].n}${josa(PICK[cell.L-1].n)} 있어야 캘 수 있어요`);
@@ -1170,12 +1193,20 @@ $('menuB').onclick=()=>{
 };
 $('endDay').onclick=()=>{if(S&&S.phase==='mine'&&S.p.r<2)surfaceReturn()};
 /* ---------- 지상 인물 · 창고 ---------- */
+/* 손님은 땅이 남아 있는 자리에만 섬. 늘 서던 자리를 모두 팠으면 다른 땅, 그것도 없으면 한 칸을 메움 */
+function npcSpot(){
+  const solid=c=>S.W.map[2][c].k===1;let a=SPOTS.filter(solid);
+  if(!a.length)for(let c=4;c<=24;c++)if((c<8||c>15)&&solid(c))a.push(c);
+  const c=a.length?a[Math.floor(Math.random()*a.length)]:SPOTS[0];
+  if(solid(c))S.W.map[2][c].it=null;else S.W.map[2][c]={k:1,L:1,it:null,v:0,dmg:0};
+  return c;
+}
 function newNpc(){
   /* 아홉 명이 한 번씩 다 나온 뒤에 다시 섞음 */
   if(!S.deck.length){S.deck=[...NPCS];for(let i=S.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.deck[i],S.deck[j]]=[S.deck[j],S.deck[i]]}
     if(S.npc&&S.deck[S.deck.length-1]===S.npc.n)S.deck.unshift(S.deck.pop())}
   const n=S.deck.pop(),qs=QUESTS[n.k],qi=n.k==='siberia'&&!S.pick?1:Math.floor(Math.random()*qs.length);
-  S.npc={n,c:SPOTS[Math.floor(Math.random()*SPOTS.length)],qi,qk:S.pick,q:qs[qi](S.pick),pay:QUEST_PAY[S.pick],done:false};
+  S.npc={n,c:npcSpot(),qi,qk:S.pick,q:qs[qi](S.pick),pay:QUEST_PAY[S.pick],done:false};
   if(S.npc.q.exact)hideSet(S.npc.q.exact);
 }
 /* 딱 맞는 수를 부탁한 날: 만들 수 있는 보석 한 벌을 흙층 얕은 곳에 숨김 */
@@ -1201,7 +1232,7 @@ function say(t){
 function openTalk(line){
   const n=S.npc.n,im=FACE[n.k],q=$('tkC'),d=S.npc.done;S.talkOn=true;$('talk').classList.add('on');$('aB').classList.remove('on');
   q.width=im.naturalWidth||1;q.height=im.naturalHeight||1;q.getContext('2d').drawImage(im,0,0);const z=q.height>58?2:3;q.style.width=q.width*z+'px';q.style.height=q.height*z+'px';
-  $('tkN').textContent=n.n;$('tkG').textContent=d?'':`부탁: ${S.npc.q.goal} · 보상 ${S.npc.pay} 코인`;
+  $('tkN').textContent=n.n;$('tkG').textContent=d?'':`부탁: ${S.npc.q.goal} · 보상 ${comma(S.npc.pay)} 코인`;
   $('tkB').style.display=d?'none':'';$('tkX').textContent=S.npc.rumor==='wait'?'다음 ▶':d?'닫기':'나중에';
   say(line||(S.npc.rumor==='told'?RUMOR[n.k]:d?S.npc.q.yes:S.npc.q.q));
 }
@@ -1354,7 +1385,7 @@ function fitCards(n){
   e.style.setProperty('--ch',h+'px');e.style.gridTemplateColumns=`repeat(${cols},${Math.round(h*1.22)}px)`;return cols*rows;
 }
 addEventListener('resize',()=>{if($('build').classList.contains('on')&&!drag)renderBuild()});
-function openBuild(){bankPay=null;$('bkBox').style.display=quest?'none':'';show('build');slots=emptySlots();pars=[];buTab=-1;buPage=0;$('buH').textContent=quest?`${quest.n.n}의 부탁`:`${S.day}일차 정산소 · 계산 ${S.calc+1}/${calcMax()}`;$('buBan').textContent=quest?`${quest.q.ban||quest.q.goal+'를 만들어 주세요!'} (보상 ${quest.pay} 코인)`:(S.fell?'쓰러진 날이라 기회는 딱 한 번! ':'')+'창고의 보석으로 가장 큰 수를 만들어라! (만든 수 × 10 코인)';$('buLab').textContent=quest?'가방 + 창고':'창고 · 보석을 끌어다 놓거나 누르세요';$('buNote').textContent=(S.store.some(c=>c.t==='par')?'( ) 는 끌어서 옮기고, 누르면 빠져요. ':'')+'괄호 안 → × ÷ → + − 순서로 계산해요. '+(quest?'부탁을 들어주면 식에 쓴 보석만 사라지고, 나머지는 가방과 창고에 그대로 있어요.':'식에 쓴 보석은 사라지고, 나머지는 창고에 남아요.');$('buSkip').textContent=quest?'돌아가기':S.calc?'그만하고 상점으로':'이번엔 계산 안 하기';renderBuild()}
+function openBuild(){bankPay=null;$('bkBox').style.display=quest?'none':'';show('build');slots=emptySlots();pars=[];buTab=-1;buPage=0;$('buH').textContent=quest?`${quest.n.n}의 부탁`:`${S.day}일차 정산소 · 계산 ${S.calc+1}/${calcMax()}`;$('buBan').textContent=quest?`${quest.q.ban||quest.q.goal+'를 만들어 주세요!'} (보상 ${comma(quest.pay)} 코인)`:(S.fell?'쓰러진 날이라 기회는 딱 한 번! ':'')+'창고의 보석으로 가장 큰 수를 만들어라! (만든 수 × 10 코인)';$('buLab').textContent=quest?'가방 + 창고':'창고 · 보석을 끌어다 놓거나 누르세요';$('buNote').textContent=(S.store.some(c=>c.t==='par')?'( ) 는 끌어서 옮기고, 누르면 빠져요. ':'')+'괄호 안 → × ÷ → + − 순서로 계산해요. '+(quest?'부탁을 들어주면 식에 쓴 보석만 사라지고, 나머지는 가방과 창고에 그대로 있어요.':'식에 쓴 보석은 사라지고, 나머지는 창고에 남아요.');$('buSkip').textContent=quest?'돌아가기':S.calc?'그만하고 상점으로':'이번엔 계산 안 하기';renderBuild()}
 function renderBuild(){
   const used=new Set([...slots.filter(x=>x!==null),...pars.map(p=>p.bi)]),gs=stacks(buTab<0?()=>true:KINDS[buTab][1]);
   $('buTabs').innerHTML=[['전체',()=>true],...KINDS].map(([n,t],i)=>`<button class="btn ${i-1===buTab?'on':''}" data-t="${i-1}">${n} ${S.store.filter(t).length}</button>`).join('');
@@ -1463,10 +1494,10 @@ function parseInput(s){
 }
 function key(k){
   const a=ans,at=a.fr?a.at:'n';
-  if(k==='⌫'){if(a[at])a[at]=a[at].slice(0,-1);else if(a.fr&&at==='d')a.at='n';else if(a.fr)a.fr=false;else a.neg=false}
-  else if(k==='C')Object.assign(a,{neg:false,n:'',d:'',at:'n'});
+  if(k==='⌫'){if(a[at])a[at]=a[at].slice(0,-1);else if(a.fr&&a[at==='d'?'n':'d'])a.at=at==='d'?'n':'d';else if(a.fr)Object.assign(a,{fr:false,at:'n'});else a.neg=false}
+  else if(k==='C')Object.assign(a,{neg:false,n:'',d:'',at:a.fr?'d':'n'});
   else if(k==='−')a.neg=!a.neg;
-  else if(k==='/'){if(a.fr)Object.assign(a,{fr:false,d:'',at:'n'});else{if(a.n.includes('.'))a.n='';a.fr=true;a.at=a.n?'d':'n'}}  /* 이미 쓴 수는 분자로 */
+  else if(k==='/'){if(a.fr)Object.assign(a,{fr:false,d:'',at:'n'});else{if(a.n.includes('.'))a.n='';a.fr=true;a.at='d'}}  /* 분모부터 씀. 이미 쓴 수는 분자로 */
   else if(k==='↕'){if(a.fr)a.at=a.at==='n'?'d':'n'}
   else if(k==='.'){if(!a.fr&&!a.n.includes('.'))a.n+=a.n?'.':'0.'}
   else if(k==='제출'){submit();return}
@@ -1481,13 +1512,13 @@ const round2=x=>Math.round((Math.abs(x)+1e-9)*100)/100*Math.sign(x);
 function roundOK(v){return isRepeating(truth)&&!ans.fr&&ans.n.includes('.')&&eq(v,parseNum(round2(val(truth)).toFixed(2)))}
 function submit(){
   const v=parseInput(ansText());
-  if(!v){$('anMsg').innerHTML=ans.fr?(ans.n&&ans.d&&+ans.d===0?'분모에는 0을 쓸 수 없어요.':'분자와 분모를 모두 입력해 주세요.'):'수를 바르게 입력해 주세요. 예: −12, 2.5';beep(140,.12);return}
+  if(!v){if(ans.fr&&!(ans.n&&ans.d)){ans.at=ans.d?'n':'d';renderAns()}$('anMsg').innerHTML=ans.fr?(ans.n&&ans.d&&+ans.d===0?'분모에는 0을 쓸 수 없어요.':'분자와 분모를 모두 입력해 주세요.'):'수를 바르게 입력해 주세요. 예: −12, 2.5';beep(140,.12);return}
   /* 분수는 기약분수만 정답. 값이 맞으면 기회를 깎지 않고 약분하라고 알려 줌 */
   if(ans.fr&&eq(v,truth)&&(v.d===1||+ans.d!==v.d)){$('anMsg').innerHTML='값은 맞아요! '+(v.d===1?'그런데 약분하면 <b>정수</b>가 돼요. 정수로 고쳐 보세요.':'그런데 아직 <b>약분</b>할 수 있어요. 기약분수로 고쳐 보세요.')+' (기회는 줄지 않아요)';beep(520,.12);return}
   if(eq(v,truth)||roundOK(v)){beep(880,.1);setTimeout(()=>beep(1320,.15),100);settle(v,TRY_MULT[tries]);return}
   tries++;(quest||S).tries=tries;beep(160,.25,'sawtooth',.05);
   if(tries>=3){settle(v,0);return}
-  $('anMsg').textContent=`아쉬워요! 다시 계산해 보세요. (남은 기회 ${3-tries}번${quest?'':` · 맞히면 코인 ×${TRY_MULT[tries]}`})`;Object.assign(ans,{neg:false,n:'',d:'',at:'n'});renderAns();
+  $('anMsg').textContent=`아쉬워요! 다시 계산해 보세요. (남은 기회 ${3-tries}번${quest?'':` · 맞히면 코인 ×${TRY_MULT[tries]}`})`;Object.assign(ans,{neg:false,n:'',d:'',at:ans.fr?'d':'n'});renderAns();
 }
 function settle(mine,mult){
   (quest||S).tries=0;
@@ -1497,7 +1528,7 @@ function settle(mine,mult){
     if(!q.q.ok(truth,tokens)){backFromQuest(q.q.no(truth,tokens));return}
     [...usedIdx].sort((a,b)=>b-a).forEach(i=>S.store.splice(i,1));
     tally();q.done=true;if(!S.heard&&!S.cleared)q.rumor='wait';S.helped++;S.coins+=q.pay;S.earned+=q.pay;[659,784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.08),i*90));
-    backFromQuest(q.q.yes+` (+${q.pay} 코인)`);renderGoal();return;
+    backFromQuest(q.q.yes+` (+${comma(q.pay)} 코인)`);renderGoal();return;
   }
   S.calc++;if(mult)tally();
   const base=Math.max(0,Math.round(val(truth)*10)),coins=Math.round(base*mult);
@@ -1795,7 +1826,14 @@ function openFinal(end){
 }
 $('fAgain').onclick=()=>{beep(880,.1);openShop()};
 $('fReplay').onclick=()=>{beep(660,.08);startEnding('final')};
-$('fNew').onclick=()=>{S=null;clearSave();show('title');fitTitle()};
+$('fNew').onclick=()=>{beep(300,.12);askReset(()=>{S=null;clearSave();show('title');fitTitle()})};
+/* 지우기 전에 묻기. 취소가 먼저 선택되어 있어 엔터를 잘못 눌러도 지워지지 않음 */
+let askGo=null;
+function askReset(go){askGo=go;$('ask').classList.add('on');$('askN').focus()}
+function askClose(){askGo=null;$('ask').classList.remove('on')}
+$('askN').onclick=()=>{beep(500,.05);askClose()};
+$('askY').onclick=()=>{const go=askGo;askClose();beep(660,.08);go&&go()};
+addEventListener('keydown',e=>{if(!askGo)return;if(e.key==='Escape'){e.preventDefault();askClose()}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('askN')?$('askY'):$('askN')).focus()}});
 
 /* ---------- 하던 게임 저장 · 이어서 하기 ----------
    2초마다, 화면이 바뀔 때, 창을 닫거나 다른 창으로 갈 때 이 기기(브라우저)에 저장. 닫혀 있던 시간은 플레이 시간에 넣지 않음 */
