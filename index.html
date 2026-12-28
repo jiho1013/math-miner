@@ -97,7 +97,8 @@ h1,h2{font-family:Galmuri14,Galmuri11,monospace;font-weight:400;line-height:1.1;
       <figure><canvas id="how3" width="240" height="144" role="img" aria-label="마이너스 6 곱하기 마이너스 3은 18, 180코인을 받는 그림"></canvas><figcaption>큰 수를 만들면 코인!</figcaption></figure>
       <figure><canvas id="how4" width="240" height="144" role="img" aria-label="광부가 대장장이에게 코인을 주고 새 곡괭이를 받는 그림"></canvas><figcaption>좋은 곡괭이로 더 깊이!</figcaption></figure>
     </div>
-    <div class="kb"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>이동</span><span><kbd>스페이스바</kbd>꾹 눌러 캐기</span></div>
+    <div class="kb tch"><span><kbd>↑</kbd> 왼쪽 아래: 이동</span><span><kbd>⛏</kbd> 오른쪽 아래: 꾹 눌러 캐기</span></div>
+    <div class="kb key"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>이동</span><span><kbd>스페이스바</kbd>꾹 눌러 캐기</span></div>
     <button class="btn gold" id="toMine">시작!</button>
   </div>
 </section>
@@ -144,22 +145,28 @@ h1,h2{font-family:Galmuri14,Galmuri11,monospace;font-weight:400;line-height:1.1;
 #drop{background:#6b2a2a}
 #drop:disabled{background:var(--panel2)}
 .tip{font-size:13px;color:var(--dim);margin:0;line-height:1.4}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:clamp(60px,20vh,150px) minmax(38px,1fr) repeat(2,clamp(44px,8vh,58px)) clamp(56px,14vh,104px);gap:8px;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:clamp(56px,18vh,150px) minmax(38px,1fr) auto clamp(60px,16vh,140px);gap:8px}
+#goal{grid-column:1/4;grid-row:3}
+/* 터치: 왼쪽 아래 방향키는 왼손 엄지, 오른쪽 아래 캐기는 오른손 엄지 */
+.dpad{margin-top:auto;flex:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,clamp(44px,8vh,58px));gap:8px}
+.dpad,#dig{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.dpad .k{pointer-events:none}
+.kb.tch{display:none}@media (hover:none) and (pointer:coarse){.kb.tch{display:flex}.kb.key{display:none}}
+@media (pointer:coarse) and (min-height:600px){.play{grid-template-columns:minmax(190px,236px) minmax(0,1fr) minmax(190px,224px)}.dpad{grid-template-rows:repeat(2,clamp(56px,9vh,76px))}#dig{font-size:24px}}
+@media (max-height:760px){.side .tip{display:none}}
+@media (max-height:480px){.side{gap:6px;padding:8px}#goal{font-size:12px;padding:5px 8px;gap:2px}#goal img{width:18px;height:18px}#goal i{width:12px;height:12px;margin:3px}#drop{min-height:36px;padding:4px}}
 .pad .btn{word-break:keep-all}
-.pad .k{font-family:Galmuri14,monospace;font-size:26px;min-height:44px;padding:0;background:#4a3350}
-.pad .k.held,.pad #dig.held{filter:brightness(1.4)}
-.pad .u{grid-column:2;grid-row:2}.pad .l{grid-column:1;grid-row:3}.pad .r{grid-column:3;grid-row:3}.pad .d{grid-column:2;grid-row:4}
-#dig{grid-column:1/4;grid-row:5;font-size:22px;background:#8a5a2a;min-height:56px;padding:6px}
-@media (max-width:600px){#dig{font-size:18px}}
+.dpad .k{font-family:Galmuri14,monospace;font-size:26px;min-height:44px;padding:0;background:#4a3350}
+.dpad .k.held,.pad #dig.held{filter:brightness(1.4)}
+.dpad .u{grid-column:2;grid-row:1}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+#dig{grid-column:1/4;grid-row:4;font-size:22px;background:#8a5a2a;min-height:56px;padding:6px}
 #endDay{grid-column:1/4;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;line-height:1.25;background:var(--gold);color:#2a1600}
 #endDay b{font-size:clamp(20px,3.6vh,26px)}#endDay small{font-size:clamp(13px,2.2vh,16px)}
 #endDay:disabled{background:var(--panel2);color:var(--dim);opacity:1}#endDay:disabled b{font-size:clamp(14px,2.4vh,17px)}
 #endDay.call{animation:callEnd 1.2s steps(2,jump-none) infinite}
 @keyframes callEnd{50%{background:#fff0a8;box-shadow:inset -4px -4px 0 rgba(0,0,0,.2),inset 4px 4px 0 rgba(255,255,255,.5),0 0 0 4px #fff0a8}}
-.pad .u{grid-row:3}.pad .l,.pad .r,.pad .d{grid-row:4}#dig{grid-row:5!important}
 @keyframes godn{50%{background:var(--gold);color:#2a1600}}
-.pad .d.go{animation:godn .8s steps(1) infinite}
-@media (prefers-reduced-motion:reduce){.pad .d.go{background:var(--gold);color:#2a1600}}
+.dpad .d.go{animation:godn .8s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.dpad .d.go{background:var(--gold);color:#2a1600}}
 #pauseB{font-size:15px;min-height:44px;padding:6px 14px}
 #pauseOv{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);z-index:6}
 #pauseOv.on{display:flex}
@@ -179,6 +186,7 @@ h1,h2{font-family:Galmuri14,Galmuri11,monospace;font-weight:400;line-height:1.1;
   .play>.side:first-child{grid-row:2;grid-column:1}
   .pad{grid-row:2;grid-column:2}
 }
+@media (max-aspect-ratio:1/1) and (max-width:600px){.play{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) 47vh}.side{gap:6px;padding:8px}.side .tip{display:none}.dpad{grid-template-rows:repeat(2,54px)}.pad{grid-template-rows:64px minmax(38px,1fr) auto 92px}#endDay{gap:2px}#endDay b{font-size:18px}#drop{min-height:40px;padding:4px}#dig{font-size:18px}}
 #talk{position:absolute;left:calc(50% - var(--rail,0px)/2);bottom:10px;transform:translateX(-50%);width:min(560px,calc(96% - var(--rail,0px)));display:none;align-items:flex-end;gap:12px;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.15);padding:10px 14px;z-index:4;text-align:left}
 #talk.on{display:flex}
 #talk canvas{flex:none;image-rendering:pixelated;margin:-46px 0 -10px}
@@ -225,17 +233,19 @@ h1,h2{font-family:Galmuri14,Galmuri11,monospace;font-weight:400;line-height:1.1;
       <h3><span>가방</span><span id="bagN">0 / 9</span></h3>
       <div class="bag" id="bag"></div>
       <button class="btn" id="drop" disabled>보석 버리기</button>
-      <div id="goal"></div>
       <p class="tip">가방이 차면 지상 창고에 보관하고 다시 캐러 가요.</p>
+      <div class="dpad" id="dpad" role="group" aria-label="이동">
+        <button class="btn k u" data-d="U" aria-label="위">↑</button>
+        <button class="btn k l" data-d="L" aria-label="왼쪽">←</button>
+        <button class="btn k r" data-d="R" aria-label="오른쪽">→</button>
+        <button class="btn k d" data-d="D" aria-label="아래">↓</button>
+      </div>
     </div>
     <div class="mine"><canvas id="cv" width="720" height="576"></canvas><canvas id="rail" width="54" height="576" role="img" aria-label="지금 깊이를 보여 주는 눈금"></canvas><div id="toast"></div><div id="warn" role="status"></div><div id="pop"><span class="t">보석 발견!</span><span id="popc"></span></div><button class="btn" id="aB"></button><div id="talk"><canvas id="tkC"></canvas><div class="tx"><b id="tkN"></b><p id="tkP"></p><small id="tkG"></small><div class="fl"><button class="btn gold" id="tkB">보석으로 만들어 주기 (A)</button><button class="btn" id="tkX">나중에</button></div></div></div></div>
     <div class="side pad" id="pad">
       <button class="btn" id="endDay" disabled><b>하루 끝내기</b><small>지상에서 할 수 있어요</small></button>
       <div class="eqw"><div class="eq" id="gGear" role="group" aria-label="내 장비"></div></div>
-      <button class="btn k u" data-d="U" aria-label="위">↑</button>
-      <button class="btn k l" data-d="L" aria-label="왼쪽">←</button>
-      <button class="btn k r" data-d="R" aria-label="오른쪽">→</button>
-      <button class="btn k d" data-d="D" aria-label="아래">↓</button>
+      <div id="goal"></div>
       <button class="btn" id="dig">⛏ 꾹 눌러 캐기</button>
     </div>
   </div>
@@ -1052,7 +1062,7 @@ function openHole(r,c){
   toast('바닥이 뚫렸어요! ↓를 누르면 뛰어내려요',6000);renderGoal();markDown();
 }
 const onHole=()=>!!(S&&S.hole&&(cellAt(S.p.r+1,S.p.c)||{}).hole);
-function markDown(){document.querySelector('.pad .d').classList.toggle('go',S.phase==='mine'&&onHole())}
+function markDown(){document.querySelector('.dpad .d').classList.toggle('go',S.phase==='mine'&&onHole())}
 function fallIn(){
   if(S.phase!=='mine')return;S.phase='bottom';S.digging=false;S.dirs=[];resetDig();deposit();markDown();startEnding();
 }
@@ -1256,11 +1266,15 @@ $('drop').onclick=()=>{if(S.sel<0)return;S.bag.splice(S.sel,1);S.sel=-1;renderBa
 /* ---------- 조작 ---------- */
 function press(dir){if(!S)return;S.dirs=S.dirs.filter(d=>d!==dir);S.dirs.push(dir)}
 function release(dir){if(S)S.dirs=S.dirs.filter(d=>d!==dir)}
-document.querySelectorAll('.pad .k').forEach(b=>{
-  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}press(b.dataset.d);b.classList.add('held')});
-  const up=()=>{release(b.dataset.d);b.classList.remove('held')};
-  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,up));
-});
+/* 방향키: 버튼 하나하나가 아니라 판 전체로 받음. 틈을 눌러도 되고, 손가락을 떼지 않고 옆 화살표로 미끄러져도 방향이 바뀜 */
+{const pad=$('dpad'),on=new Map();
+const dirAt=e=>{let best=null,d=1e9;pad.querySelectorAll('.k').forEach(b=>{const q=b.getBoundingClientRect(),k=Math.hypot(e.clientX-(q.left+q.right)/2,e.clientY-(q.top+q.bottom)/2);if(k<d){d=k;best=b.dataset.d}});return best};
+const show2=()=>pad.querySelectorAll('.k').forEach(b=>b.classList.toggle('held',[...on.values()].includes(b.dataset.d)));
+const set=(id,dir)=>{const old=on.get(id);if(old===dir)return;if(dir)on.set(id,dir);else on.delete(id);if(old&&![...on.values()].includes(old))release(old);if(dir)press(dir);show2()};
+pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}set(e.pointerId,dirAt(e))});
+pad.addEventListener('pointermove',e=>{if(on.has(e.pointerId))set(e.pointerId,dirAt(e))});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,e=>set(e.pointerId,null)));
+for(const x of[pad,$('dig')])x.addEventListener('contextmenu',e=>e.preventDefault())}
 const dig=$('dig');
 dig.addEventListener('pointerdown',e=>{e.preventDefault();try{dig.setPointerCapture(e.pointerId)}catch(_){}if(S)S.digging=true;dig.classList.add('held')});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>dig.addEventListener(n,()=>{if(S)S.digging=false;dig.classList.remove('held')}));
